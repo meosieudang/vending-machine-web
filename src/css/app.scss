@@ -1,0 +1,34 @@
+.zaui-routes {
+    height: 100%;
+}
+
+.zaui-page {
+    min-height: unset;
+}
+
+.zaui-header {
+    position: sticky;
+    height: auto;
+    margin-bottom: 0;
+    flex: none;
+
+    &::after {
+        display: none;
+    }
+}
+
+.aaa {
+    flex: 1 1 0%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+* {
+    touch-action: manipulation;
+}
+
+body {
+    user-select: none;
+    -webkit-user-select: none;
+}

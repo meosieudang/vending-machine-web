@@ -1,0 +1,66 @@
+/** **************************************
+* Plugins
+*************************************** */
+/* scrollbar */
+@import 'simplebar-react/dist/simplebar.min.css';
+
+/* map */
+/* @import './components/map/styles.css'; */
+
+/* lightbox */
+@import 'yet-another-react-lightbox/styles.css';
+@import 'yet-another-react-lightbox/plugins/captions.css';
+@import 'yet-another-react-lightbox/plugins/thumbnails.css';
+
+/* chart */
+/* @import './components/chart/styles.css'; */
+
+/** **************************************
+* Baseline
+*************************************** */
+html {
+  height: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+body,
+#root,
+#root__layout {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 100%;
+  flex-direction: column;
+}
+img {
+  max-width: 100%;
+  vertical-align: middle;
+}
+ul {
+  margin: 0;
+  padding: 0;
+  list-style-type: none;
+}
+input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: none;
+}
+input[type='number']::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+input[type='number']::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.yarl__toolbar {
+  padding-top: calc(env(safe-area-inset-top) + 64px);
+}
+
+.bg {
+  background-image: url('/public/assets//bg_red.png');
+  height: '100vh';
+  display: flex;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+}

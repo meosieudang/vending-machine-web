@@ -1,0 +1,1 @@
+import{x as r,e as t,j as s,m as c}from"./index.eb90ee0f.module.js";function f(o,n){function e(a,m){return s(r,c({"data-testid":`${n}Icon`,ref:m},a,{children:o}))}return e.muiName=r.muiName,t.exports.memo(t.exports.forwardRef(e))}export{f as c};

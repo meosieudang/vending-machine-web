@@ -1,0 +1,41 @@
+@font-face {
+    font-family: 'VNMSansStd';
+    font-weight: 400;
+    font-style: normal;
+    src: local('VNMSansStd'), url('VNMSansStd.otf') format('opentype');
+}
+
+@font-face {
+    font-family: 'VNMSansStd';
+    font-weight: 500;
+    font-style: normal;
+    src: local('VNMSansStd'), url('VNMSansStd-Regular.otf') format('opentype');
+}
+
+@font-face {
+    font-family: 'VNMSansStd';
+    font-weight: 700;
+    font-style: normal;
+    src: local('VNMSansStd'), url('VNMSansStd-Bold.otf') format('opentype');
+}
+
+@font-face {
+    font-family: 'LixilSans-Light';
+    font-weight: 400;
+    font-style: normal;
+    src: local('LixilSans-Light'), url('LixilSans-Light.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: 'LixilSans-Bold';
+    font-weight: 500;
+    font-style: normal;
+    src: local('LixilSans-Bold'), url('LixilSans-Bold.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: 'LixilSans-Bold';
+    font-weight: 700;
+    font-style: normal;
+    src: local('LixilSans-Bold'), url('LixilSans-Bold.ttf') format('truetype');
+}
