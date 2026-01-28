@@ -2,7 +2,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ErrorBoundary } from 'react-error-boundary';
 import ThemeProvider from 'src/theme';
 import FallbackComponent from './FallbackComponent';
-import Layout from './layout';
 import { Snackbar } from './snackbar';
 // @mui
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';

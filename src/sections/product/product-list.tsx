@@ -16,7 +16,7 @@ type Props = BoxProps & {
 export default function ProductList({ products, loading, ...other }: Props) {
   const renderSkeleton = (
     <>
-      {[...Array(16)].map((_, index) => (
+      {[...Array(12)].map((_, index) => (
         <ProductItemSkeleton key={index} />
       ))}
     </>
@@ -25,7 +25,7 @@ export default function ProductList({ products, loading, ...other }: Props) {
   const renderList = (
     <>
       {products.map((product) => (
-        <ProductItem key={product.id} product={product} />
+        <ProductItem key={product.productId} product={product} />
       ))}
     </>
   );

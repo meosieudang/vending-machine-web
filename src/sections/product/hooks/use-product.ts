@@ -29,6 +29,7 @@ export default function useProduct() {
     applyShipping,
     increaseQuantity,
     decreaseQuantity,
+    setQuantity,
   } = useProductStore();
 
   const completed = checkout.activeStep === PRODUCT_CHECKOUT_STEPS.length;
@@ -49,21 +50,28 @@ export default function useProduct() {
   );
 
   const onDeleteCart = useCallback(
-    (productId: string) => {
+    (productId: number) => {
       deleteCart(productId);
     },
     [deleteCart]
   );
 
+  const onSetQuantity = useCallback(
+    (productId: number, quantity: number) => {
+      setQuantity(productId, quantity);
+    },
+    [setQuantity]
+  );
+
   const onIncreaseQuantity = useCallback(
-    (productId: string) => {
+    (productId: number) => {
       increaseQuantity(productId);
     },
     [increaseQuantity]
   );
 
   const onDecreaseQuantity = useCallback(
-    (productId: string) => {
+    (productId: number) => {
       decreaseQuantity(productId);
     },
     [decreaseQuantity]
@@ -131,5 +139,7 @@ export default function useProduct() {
     onApplyShipping,
     onIncreaseQuantity,
     onDecreaseQuantity,
+    onSetQuantity,
+    resetCart,
   };
 }

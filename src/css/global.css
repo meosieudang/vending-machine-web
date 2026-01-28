@@ -59,7 +59,6 @@ input[type='number']::-webkit-inner-spin-button {
 .bg {
   background-image: url('/public/assets//bg_red.png');
   height: '100vh';
-  display: flex;
   background-repeat: no-repeat;
   background-size: cover;
   background-position: center;

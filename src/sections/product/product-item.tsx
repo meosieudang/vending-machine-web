@@ -20,7 +20,7 @@ import Image from 'src/components/image';
 import Iconify from 'src/components/iconify';
 import { IconButton, Tooltip, Typography } from '@mui/material';
 import { useCallback, useState } from 'react';
-import { debounce } from 'lodash';
+import { debounce, multiply } from 'lodash';
 import { useRouter } from 'src/hooks/use-router';
 // import { ColorPreview } from 'src/components/color-utils';
 
@@ -31,26 +31,25 @@ type Props = {
 };
 
 export default function ProductItem({ product }: Props) {
-  // const { id, name, coverUrl, price, colors, available, sizes, priceSale, newLabel, saleLabel } = product;
-  const { id, machineName, productName, imageUrl, priceSale, quantity } = product;
+  let { productId, productName, imageUrl, price, quantity, isAvailable } = product;
 
   // const dispatch = useDispatch();
   const { addToCart } = useProductStore();
   const router = useRouter();
-  const linkTo = `/product/${id}`;
+  const linkTo = `/product/${productId}`;
   const [isAdding, setIsAdding] = useState(false);
 
   const handleAddCart = async () => {
     const newProduct = {
-      id: id.toString(),
+      id: productId,
       name: productName,
       coverUrl: imageUrl,
       available: quantity,
-      price: priceSale,
+      price: product.price,
       colors: [],
       size: '',
       quantity: 1,
-      subTotal: 0,
+      subTotal: multiply(product.price, 1),
     };
     try {
       addToCart(newProduct);
@@ -62,8 +61,7 @@ export default function ProductItem({ product }: Props) {
   };
 
   const addCartDebounced = useCallback(debounce(handleAddCart, 1000), [addToCart]);
-
-  const renderLabels = quantity == 0 && (
+  const renderLabels = true && (
     <Stack
       direction="row"
       alignItems="center"
@@ -80,46 +78,41 @@ export default function ProductItem({ product }: Props) {
                     {saleLabel.content}
                 </Label>
             )} */}
-      {!quantity && (
-        <Label variant="filled" color="default">
+      {!isAvailable && (
+        <Label variant="filled" color="error">
           Hết hàng
         </Label>
       )}
     </Stack>
   );
 
+  const onClickImg = () => {
+    if (isAvailable) {
+      handleAddCart();
+      router.replace(`${productId}/details`, { product });
+    }
+  };
+
   const renderImg = (
     <Box sx={{ position: 'relative', p: 1 }}>
       <Image
         alt={productName}
-        src={
-          'https://catsoftheweb.com/wp-content/uploads/2024/08/bender-huh-cat.jpeg-1.webp' ||
-          imageUrl
-        }
+        src={imageUrl}
         ratio="1/1"
-        sx={{ borderRadius: 1.5, ...(!quantity && { opacity: 0.48, filter: 'grayscale(1)' }) }}
-        onClick={() => router.replace(`${product.id}/details`, { product })}
+        sx={{ borderRadius: 1.5, ...(!isAvailable && { opacity: 0.48, filter: 'grayscale(1)' }) }}
+        onClick={onClickImg}
       />
     </Box>
   );
 
   const renderContent = (
     <Stack spacing={1} sx={{ px: 1, pb: 0.5 }}>
-      <Link
-        onClick={
-          () => null
-          //  navigate(linkTo, { replace: true, state: { product } })
-        }
-        color="inherit"
-        variant="h5"
-        noWrap
-        textAlign="center"
-      >
-        {product.name}
-      </Link>
+      <Typography color="inherit" variant="h5" noWrap textAlign="center">
+        {productName}
+      </Typography>
 
-      <Typography variant="h6" textAlign="center" fontWeight="normal">
-        {fCurrency(priceSale)}
+      <Typography variant="h6" textAlign="center" fontWeight={500} color="primary">
+        {fCurrency(product?.price ?? 0)}
       </Typography>
     </Stack>
   );

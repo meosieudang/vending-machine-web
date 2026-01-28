@@ -76,19 +76,18 @@ export type IProductReview = {
 // };
 
 export type IProduct = {
-  campaignId: number;
-  campaignName: string | null;
-  createdAt: string;
-  id: string;
-  imageUrl: string;
-  machineId: number;
-  machineName: string;
-  priceSale: number;
   productId: number;
+  productCode: string;
   productName: string;
+  category: string;
+  brand: string;
+  price: number;
+  imageUrl: string;
+  totalQuantity: number;
+  isAvailable: boolean;
+  productType: number;
   quantity: number;
-  slotCode: string;
-  updatedAt: string | null;
+  machineName: string;
 };
 
 export type IProductTableFilterValue = string | string[];
@@ -100,7 +99,7 @@ export type IProductTableFilters = {
 };
 
 export type ICheckoutCartItem = {
-  id: string;
+  id: number;
   name: string;
   coverUrl: string;
   available: number;

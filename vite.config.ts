@@ -16,7 +16,6 @@ const PORT = 3000;
 
 export default defineConfig({
   // base: env.VITE_BASE_PATH,
-  base: './',
   plugins: [react()],
   resolve: {
     alias: [

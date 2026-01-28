@@ -39,15 +39,13 @@ type Props = {
   product: IProduct;
   cart: ICheckoutCartItem[];
   disabledActions?: boolean;
-  onGotoStep: (step: number) => void;
-  onAddCart: (cartItem: ICheckoutCartItem) => void;
+  onSetQuantity: (id: number, quantity: number) => void;
 };
 
 export default function ProductDetailsSummary({
   cart,
   product,
-  onAddCart,
-  onGotoStep,
+  onSetQuantity,
   disabledActions = false,
   ...other
 }: Props) {
@@ -55,36 +53,19 @@ export default function ProductDetailsSummary({
   //   const navigate = useNavigate();
   const router = useRouter();
 
-  // const {
-  //     id,
-  //     name,
-  //     sizes,
-  //     price,
-  //     coverUrl,
-  //     colors,
-  //     newLabel,
-  //     available,
-  //     priceSale,
-  //     saleLabel,
-  //     totalRatings,
-  //     totalReviews,
-  //     inventoryType,
-  //     subDescription
-  // } = product;
+  const { productId, productName, imageUrl, price, quantity, totalQuantity } = product;
 
-  const { id, productName, imageUrl, priceSale, quantity } = product;
-
-  const existProduct = cart.map((item) => item.id).includes(id.toString());
+  const existProduct = cart.map((item) => item.id).includes(productId);
 
   const isMaxQuantity =
-    cart.filter((item) => item.id == id.toString()).map((item) => item.quantity)[0] >= quantity;
+    cart.filter((item) => item.id == productId).map((item) => item.quantity)[0] >= quantity;
 
   const defaultValues = {
-    id: id.toString(),
+    id: productId,
     name: productName,
     coverUrl: imageUrl,
     available: quantity,
-    price: priceSale,
+    price,
     colors: 'red',
     size: '',
     quantity: quantity < 1 ? 0 : 1,
@@ -107,34 +88,34 @@ export default function ProductDetailsSummary({
 
   const onSubmit = useCallback(
     async (data: FormValuesProps) => {
-      try {
-        if (!existProduct) {
-          onAddCart({
-            ...data,
-            colors: [values.colors],
-            subTotal: data.price * data.quantity,
-          });
-        }
-        onGotoStep(0);
-        // navigate('/checkout');
-      } catch (error) {
-        console.error(error);
-      }
+      // try {
+      //   if (!existProduct) {
+      //     onAddCart({
+      //       ...data,
+      //       colors: [values.colors],
+      //       subTotal: data.price * data.quantity,
+      //     });
+      //   }
+      //   onGotoStep(0);
+      //   // navigate('/checkout');
+      // } catch (error) {
+      //   console.error(error);
+      // }
     },
-    [existProduct, onAddCart, onGotoStep, values.colors]
+    [existProduct, values.colors]
   );
 
-  const handleAddCart = useCallback(() => {
-    try {
-      onAddCart({
-        ...values,
-        colors: [values.colors],
-        subTotal: values.price * values.quantity,
-      });
-    } catch (error) {
-      console.error(error);
-    }
-  }, [onAddCart, values]);
+  // const handleAddCart = useCallback(() => {
+  //   try {
+  //     onAddCart({
+  //       ...values,
+  //       colors: [values.colors],
+  //       subTotal: values.price * values.quantity,
+  //     });
+  //   } catch (error) {
+  //     console.error(error);
+  //   }
+  // }, [onAddCart, values]);
 
   // ----------------------------------------------------------------------
 
@@ -146,37 +127,11 @@ export default function ProductDetailsSummary({
                 </Box>
             )} */}
 
-      {fCurrency(priceSale)}
+      {fCurrency(price)}
     </Box>
   );
 
-  const renderShare = (
-    <Stack direction="row" spacing={3} justifyContent="center">
-      <Link
-        variant="subtitle2"
-        sx={{ color: 'text.secondary', display: 'inline-flex', alignItems: 'center' }}
-      >
-        <Iconify icon="mingcute:add-line" width={16} sx={{ mr: 1 }} />
-        Compare
-      </Link>
-
-      <Link
-        variant="subtitle2"
-        sx={{ color: 'text.secondary', display: 'inline-flex', alignItems: 'center' }}
-      >
-        <Iconify icon="solar:heart-bold" width={16} sx={{ mr: 1 }} />
-        Favorite
-      </Link>
-
-      <Link
-        variant="subtitle2"
-        sx={{ color: 'text.secondary', display: 'inline-flex', alignItems: 'center' }}
-      >
-        <Iconify icon="solar:share-bold" width={16} sx={{ mr: 1 }} />
-        Share
-      </Link>
-    </Stack>
-  );
+  console.log(product, 'con');
 
   const renderQuantity = (
     <Stack spacing={2}>
@@ -188,10 +143,13 @@ export default function ProductDetailsSummary({
         <Stack spacing={2} direction={'row'}>
           {times(5).map((v, idx) => (
             <Button
-              variant="outlined"
+              key={idx}
+              variant={cart?.[0]?.quantity == idx + 1 ? 'soft' : 'outlined'}
               sx={{ width: 70, height: 70 }}
-              onClick={() => setValue('quantity', idx + 1)}
-              color={values.quantity == idx + 1 ? 'primary' : 'inherit'}
+              onClick={() => {
+                onSetQuantity(productId, idx + 1);
+              }}
+              color={cart?.[0]?.quantity == idx + 1 ? 'primary' : 'inherit'}
             >
               <Typography variant="h3">{idx + 1}</Typography>
             </Button>
@@ -199,7 +157,7 @@ export default function ProductDetailsSummary({
         </Stack>
       </Stack>
       <Typography variant="h5" component="div" sx={{ textAlign: 'right' }} color={'text.secondary'}>
-        Còn lại: {quantity}
+        Còn lại: {totalQuantity}
       </Typography>
     </Stack>
   );
@@ -214,54 +172,11 @@ export default function ProductDetailsSummary({
     countdown == 1 && router.replace('/products');
   }, [countdown]);
 
-  const renderActions = (
-    <Stack direction="row" spacing={2}>
-      <Button
-        fullWidth
-        size="large"
-        type="submit"
-        variant="contained"
-        disabled={disabledActions}
-        sx={{
-          height: 100,
-        }}
-      >
-        <Typography variant="h4">Mua ngay</Typography>
-      </Button>
-
-      <Button
-        fullWidth
-        disabled={isMaxQuantity || disabledActions}
-        size="large"
-        variant="text"
-        startIcon={<Iconify icon="famicons:chevron-back-outline" width={24} />}
-        onClick={() => router.replace('/products')}
-        sx={{ whiteSpace: 'nowrap', height: 100 }}
-      >
-        <Typography variant="h4">Quay lại {counting && `(${countdown}s)`}</Typography>
-      </Button>
-    </Stack>
-  );
-
   const renderSubDescription = (
     <Typography variant="h5" sx={{ color: 'error.main' }} fontWeight={'normal'}>
       {`Ngày hết hạn: ${dayjs().format('DD-MM-YYYY')}`}
     </Typography>
   );
-
-  // const renderRating = (
-  //     <Stack
-  //         direction="row"
-  //         alignItems="center"
-  //         sx={{
-  //             color: 'text.disabled',
-  //             typography: 'body2'
-  //         }}
-  //     >
-  //         <Rating size="small" value={totalRatings} precision={0.1} readOnly sx={{ mr: 1 }} />
-  //         {`(${fShortenNumber(totalReviews)} reviews)`}
-  //     </Stack>
-  // );
 
   const renderLabels = quantity == 0 && (
     <Stack direction="row" alignItems="center" spacing={1}>
@@ -275,33 +190,14 @@ export default function ProductDetailsSummary({
     </Stack>
   );
 
-  // const renderInventoryType = (
-  //     <Box
-  //         component="span"
-  //         sx={{
-  //             typography: 'overline',
-  //             color:
-  //                 (inventoryType === 'out of stock' && 'error.main') ||
-  //                 (inventoryType === 'low stock' && 'warning.main') ||
-  //                 'success.main'
-  //         }}
-  //     >
-  //         {inventoryType}
-  //     </Box>
-  // );
-
   return (
     <FormProvider methods={methods} onSubmit={handleSubmit(onSubmit)}>
       <Stack spacing={3} sx={{}} {...other}>
         <Stack spacing={1} alignItems="flex-start">
           {renderLabels}
 
-          {/* {renderInventoryType} */}
-
-          <Typography variant="h3">{'D720-V2-S-ABKB-KHO-G01'}</Typography>
-          <Typography variant="h3">{'productName'}</Typography>
-
-          {/* {renderRating} */}
+          <Typography variant="h3">{product?.machineName}</Typography>
+          <Typography variant="h3">{product?.productName}</Typography>
 
           {renderPrice}
 
@@ -310,17 +206,7 @@ export default function ProductDetailsSummary({
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
-        {/* {renderColorOptions} */}
-
-        {/* {renderSizeOptions} */}
-
         {renderQuantity}
-
-        <Divider sx={{ borderStyle: 'dashed' }} />
-
-        {/* {renderActions} */}
-
-        {/* {renderShare} */}
       </Stack>
     </FormProvider>
   );

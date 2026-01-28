@@ -1,11 +1,13 @@
 export {};
+
 declare global {
   interface Window {
-    api: {
-      listPorts(): Promise<any[]>;
-      connectPort(path: string): Promise<boolean>;
-      ping(): Promise<string>;
-      closePort(): Promise<boolean>;
+    chrome?: {
+      webview?: {
+        postMessage: (msg: any) => void;
+        addEventListener: any;
+        removeEventListener: any;
+      };
     };
   }
 }

@@ -21,9 +21,9 @@ import App from './components/app';
 // Mount React App
 const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement);
 root.render(
-  <HashRouter>
+  <BrowserRouter>
     <Suspense>
       <App />
     </Suspense>
-  </HashRouter>
+  </BrowserRouter>
 );

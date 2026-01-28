@@ -33,31 +33,13 @@ import { useProductStore } from 'src/zustand/product';
 import { useLocation } from 'react-router-dom';
 import { useParams } from 'src/hooks/use-params';
 import Image from 'src/components/image';
-import { Stack } from '@mui/material';
+import { Divider, Stack } from '@mui/material';
 import { useCountdownSeconds } from 'src/hooks/use-countdown';
 import { useRouter } from 'src/hooks/use-router';
-
-// ----------------------------------------------------------------------
-
-const SUMMARY = [
-  {
-    title: '100% Original',
-    description: 'Chocolate bar candy canes ice cream toffee cookie halvah.',
-    icon: 'solar:verified-check-bold',
-  },
-  {
-    title: '10 Day Replacement',
-    description: 'Marshmallow biscuit donut dragée fruitcake wafer.',
-    icon: 'solar:clock-circle-bold',
-  },
-  {
-    title: 'Year Warranty',
-    description: 'Cotton candy gingerbread cake I love sugar sweet.',
-    icon: 'solar:shield-check-bold',
-  },
-];
-
-// ----------------------------------------------------------------------
+import { multiply, times } from 'lodash';
+import { ca } from 'date-fns/locale';
+import CheckoutDialog from './checkout-dialog';
+import { useBoolean } from 'src/hooks/use-boolean';
 
 function useInitial() {
   const params = useParams();
@@ -85,7 +67,8 @@ export default function ProductShopDetailsView() {
 
   // const settings = useSettingsContext();
 
-  const { product, checkout, onAddCart, onGotoStep, productStatus } = useProduct();
+  const { product, checkout, onAddCart, onGotoStep, productStatus, resetCart, onSetQuantity } =
+    useProduct();
 
   const renderSkeleton = <ProductDetailsSkeleton />;
 
@@ -113,6 +96,17 @@ export default function ProductShopDetailsView() {
   }, []);
   const router = useRouter();
 
+  const handleBack = () => {
+    resetCart();
+    router.replace('/products');
+  };
+
+  const onBuy = () => {
+    // onAddCart();
+    // onGotoStep(1);
+    open.onTrue();
+  };
+
   const renderActions = (
     <Box sx={{ display: 'flex', flex: 1, alignItems: 'center', flexDirection: 'column', width: 1 }}>
       <Stack direction="column" spacing={4} width={1}>
@@ -122,9 +116,8 @@ export default function ProductShopDetailsView() {
           type="submit"
           variant="contained"
           // disabled={disabledActions}
-          sx={{
-            height: 100,
-          }}
+          sx={{ height: 100 }}
+          onClick={onBuy}
         >
           <Typography variant="h3">Mua ngay</Typography>
         </Button>
@@ -135,7 +128,7 @@ export default function ProductShopDetailsView() {
           size="large"
           variant="outlined"
           startIcon={<Iconify icon="famicons:chevron-back-outline" width={48} />}
-          onClick={() => router.replace('/products')}
+          onClick={handleBack}
           sx={{ whiteSpace: 'nowrap', height: 100 }}
         >
           <Typography variant="h3">Quay lại {counting && `(${countdown}s)`}</Typography>
@@ -143,44 +136,60 @@ export default function ProductShopDetailsView() {
       </Stack>
     </Box>
   );
+  console.log(product, 'ee', checkout);
+
   const renderProduct = product && (
     <Box display="flex" flexDirection="column" height="100%">
-      {/* CONTENT TRÊN */}
       <Box>
         <Grid container spacing={{ xs: 3, md: 5 }}>
           <Grid xs={12} md={4}>
-            <ProductDetailsCarousel
-              images={[
-                product?.imageUrl ??
-                  'https://catsoftheweb.com/wp-content/uploads/2024/08/bender-huh-cat.jpeg-1.webp',
-              ]}
-            />
+            <ProductDetailsCarousel images={[product?.imageUrl]} />
           </Grid>
 
           <Grid xs={12} md={8}>
             <ProductDetailsSummary
               product={product}
               cart={checkout.cart}
-              onAddCart={onAddCart}
-              onGotoStep={onGotoStep}
+              onSetQuantity={onSetQuantity}
               disabledActions={!product?.quantity}
             />
+          </Grid>
+
+          <Grid xs={12} md={12}>
+            <Divider sx={{ borderStyle: 'dashed', borderColor: 'primary.main' }} />
+
+            <Stack direction={'row'} justifyContent={'space-between'} py={2}>
+              <Typography variant="h4">{`Số tiền thanh toán`}</Typography>
+              <Typography
+                variant="h4"
+                color={'error.main'}
+              >{`${multiply(checkout.cart?.[0]?.subTotal, checkout.cart?.[0]?.quantity)} VND`}</Typography>
+            </Stack>
+            <Divider sx={{ borderStyle: 'dashed', borderColor: 'primary.main' }} />
           </Grid>
         </Grid>
       </Box>
 
-      {/* ACTIONS Ở ĐÁY */}
       <Box mt="auto">{renderActions}</Box>
     </Box>
   );
+  const open = useBoolean();
+
+  const onPaymentDone = () => {
+    open.onFalse();
+    setTimeout(() => {
+      resetCart();
+      router.replace('/products');
+    }, 500);
+  };
 
   return (
     <Container
+      maxWidth="xl"
       className="bg"
       sx={{
         height: '100vh',
         display: 'flex',
-        alignItems: 'center',
         justifyContent: 'center',
         flexDirection: 'column',
       }}
@@ -202,13 +211,9 @@ export default function ProductShopDetailsView() {
           justifyContent: 'center', // center horizontal
         }}
       >
-        <Image
-          src="/public/logo/logo_CREASIA.png"
-          sx={{
-            filter: 'brightness(0) invert(1)',
-          }}
-        />
+        <Image src="/logo/logo_CREASIA.png" sx={{ width: 600 }} />
       </Box>
+      <CheckoutDialog open={open.value} onClose={open.onFalse} onPaymentDone={onPaymentDone} />
     </Container>
   );
 }
